@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Red Cash Register — Show & Tell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --toy-red:#E63946;
+    --toy-red-dark:#C12433;
+    --sunny:#FFC92E;
+    --sunny-dark:#F2A400;
+    --sky-top:#DFF3FB;
+    --sky-bot:#BFE6F2;
+    --floor:#F3D9A6;
+    --floor-dark:#E7C383;
+    --ink:#2B2A33;
+    --coin:#B7BEC8;
+    --coin-dark:#969DA7;
+    --yolk:#FF9D2E;
+    --paper:#FFF7E8;
+    --green:#3FB36B;
+    --pink:#FF7BAC;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    font-family:"Nunito",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 80% at 50% -10%, #ffffff 0%, transparent 55%),
+      linear-gradient(180deg, var(--sky-top), var(--sky-bot));
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:18px;
+  }
+  .show{
+    width:min(900px,100%);
+  }
+  .eyebrow{
+    font-family:"Baloo 2",cursive;
+    font-weight:700;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:.8rem;
+    color:var(--toy-red);
+    text-align:center;
+    margin:2px 0 0;
+  }
+  h1{
+    font-family:"Baloo 2",cursive;
+    font-weight:800;
+    font-size:clamp(1.8rem,6vw,2.9rem);
+    line-height:1;
+    text-align:center;
+    margin:.1em 0 .5em;
+    color:var(--ink);
+  }
+  h1 .red{ color:var(--toy-red); }
+
+  .stage{
+    position:relative;
+    border-radius:26px;
+    overflow:hidden;
+    border:5px solid var(--ink);
+    box-shadow:0 14px 0 rgba(43,42,51,.12), 0 22px 40px rgba(43,42,51,.18);
+    background:linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 62%, var(--floor) 62%, var(--floor-dark) 100%);
+  }
+  .stage svg{ display:block; width:100%; height:auto; }
+
+  /* ---------- pops / confetti overlay ---------- */
+  .overlay{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .pop{
+    position:absolute;
+    transform:translate(-50%,-50%) scale(.2);
+    font-family:"Baloo 2",cursive;
+    font-weight:800;
+    color:var(--ink);
+    background:#fff;
+    border:4px solid var(--ink);
+    border-radius:999px;
+    padding:.18em .7em;
+    font-size:clamp(.95rem,3.4vw,1.5rem);
+    opacity:0;
+    white-space:nowrap;
+    box-shadow:0 5px 0 rgba(43,42,51,.18);
+  }
+  .pop.go{ animation:popper 1.6s cubic-bezier(.2,1.3,.4,1) forwards; }
+  @keyframes popper{
+    0%{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(-8deg); }
+    18%{ opacity:1; transform:translate(-50%,-60%) scale(1.08) rotate(3deg); }
+    35%{ transform:translate(-50%,-66%) scale(1) rotate(-2deg); }
+    78%{ opacity:1; transform:translate(-50%,-74%) scale(1) rotate(0deg); }
+    100%{ opacity:0; transform:translate(-50%,-92%) scale(.95); }
+  }
+  .pop.beep{ color:#fff; background:var(--toy-red); }
+  .pop.ka{ color:var(--ink); background:var(--sunny); }
+  .pop.clink{ color:#fff; background:var(--coin-dark); }
+
+  .confetti-bit{
+    position:absolute; top:-12px; width:11px; height:16px; border-radius:2px;
+    opacity:0;
+  }
+  .confetti-bit.go{ animation:fall 2.6s linear forwards; }
+  @keyframes fall{
+    0%{ opacity:1; transform:translateY(0) rotate(0deg); }
+    100%{ opacity:1; transform:translateY(560px) rotate(720deg); opacity:.9; }
+  }
+
+  /* ---------- caption ---------- */
+  .caption{
+    margin-top:14px;
+    background:var(--paper);
+    border:4px solid var(--ink);
+    border-radius:20px;
+    padding:16px 18px;
+    min-height:84px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    box-shadow:0 7px 0 rgba(43,42,51,.14);
+  }
+  .chip{
+    flex:0 0 auto;
+    width:44px; height:44px;
+    border-radius:50%;
+    background:var(--toy-red);
+    color:#fff;
+    font-family:"Baloo 2",cursive;
+    font-weight:800;
+    font-size:1.3rem;
+    display:grid; place-items:center;
+    border:3px solid var(--ink);
+  }
+  .caption p{
+    margin:0;
+    font-size:clamp(1rem,2.6vw,1.22rem);
+    font-weight:700;
+    line-height:1.35;
+  }
+
+  /* ---------- controls ---------- */
+  .controls{
+    margin-top:14px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    justify-content:center;
+  }
+  button{
+    font-family:"Baloo 2",cursive;
+    font-weight:700;
+    border:4px solid var(--ink);
+    border-radius:16px;
+    padding:11px 18px;
+    font-size:1.05rem;
+    background:#fff;
+    color:var(--ink);
+    cursor:pointer;
+    box-shadow:0 5px 0 rgba(43,42,51,.22);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  button:hover{ transform:translateY(-1px); }
+  button:active{ transform:translateY(4px); box-shadow:0 1px 0 rgba(43,42,51,.22); }
+  button:focus-visible{ outline:4px solid var(--sunny); outline-offset:3px; }
+  button.primary{ background:var(--toy-red); color:#fff; }
+  button.ghost{ background:#fff; }
+  button[disabled]{ opacity:.45; cursor:not-allowed; box-shadow:0 5px 0 rgba(43,42,51,.22); transform:none; }
+
+  .dots{ display:flex; gap:7px; justify-content:center; margin:12px 0 2px; flex-wrap:wrap; }
+  .dot{
+    width:13px; height:13px; border-radius:50%;
+    background:#fff; border:3px solid var(--ink);
+    cursor:pointer; padding:0;
+    box-shadow:none;
+  }
+  .dot:active{ transform:none; }
+  .dot.on{ background:var(--sunny); }
+  .dot.done{ background:var(--toy-red); }
+
+  .note{
+    text-align:center; font-size:.85rem; color:#5a5a66; margin:10px 0 0; font-weight:600;
+  }
+  .fallback{
+    text-align:center; font-weight:700; color:var(--toy-red-dark);
+    margin:8px 0 0; font-size:.9rem; min-height:1.2em;
+  }
+
+  /* ---------- character mouth ---------- */
+  #mouth{ transform-box:fill-box; transform-origin:center; }
+  #kid.talking #mouth{ animation:talk .19s infinite alternate ease-in-out; }
+  @keyframes talk{ from{ transform:scaleY(.32); } to{ transform:scaleY(1); } }
+
+  #armWave{ transform-box:fill-box; transform-origin:84% 14%; }
+  #kid.wave #armWave{ animation:wave .5s ease-in-out 4; }
+  @keyframes wave{ 0%,100%{ transform:rotate(0deg);} 50%{ transform:rotate(-26deg);} }
+
+  /* ---------- register part highlight ---------- */
+  .part{ transform-box:fill-box; transform-origin:center; }
+  .part.hot{ animation:hot 1.1s ease-in-out infinite; }
+  @keyframes hot{
+    0%,100%{ filter:none; transform:scale(1); }
+    50%{ filter:drop-shadow(0 0 12px var(--sunny)); transform:scale(1.045); }
+  }
+
+  /* drawer */
+  #drawer{ transition:transform .5s cubic-bezier(.2,1.2,.4,1); }
+  #drawer.open{ transform:translateY(46px); }
+  #coins{ opacity:0; transition:opacity .4s ease .25s; }
+  #coins.show{ opacity:1; }
+
+  /* scanner item */
+  #scanItem{ opacity:0; }
+  #scanItem.run{ animation:scan 1.7s ease-in-out forwards; }
+  @keyframes scan{
+    0%{ opacity:0; transform:translateX(-46px); }
+    14%{ opacity:1; }
+    86%{ opacity:1; }
+    100%{ opacity:0; transform:translateX(46px); }
+  }
+
+  /* lion card */
+  #card{ opacity:0; transform:translate(0,18px) scale(.7); transition:opacity .35s ease, transform .35s ease; }
+  #card.show{ opacity:1; transform:translate(0,0) scale(1); }
+  #card.swipe{ animation:swipe 1.6s ease-in-out; }
+  @keyframes swipe{ 0%{ transform:translateX(0);} 45%{ transform:translateX(64px);} 100%{ transform:translateX(0);} }
+  #lionArm{ transform-box:fill-box; transform-origin:bottom center; }
+  #card.show #lionArm{ animation:wave .55s ease-in-out 5; }
+
+  /* fried egg */
+  #egg{ opacity:0; transform-box:fill-box; transform-origin:center; transform:scale(.2) rotate(-12deg); transition:opacity .35s ease, transform .45s cubic-bezier(.2,1.5,.4,1); }
+  #egg.show{ opacity:1; transform:scale(1) rotate(0deg); }
+  #yolk{ transform-box:fill-box; transform-origin:center; }
+  #egg.show #yolk{ animation:shine 1.4s ease-in-out infinite; }
+  @keyframes shine{ 0%,100%{ filter:none; } 50%{ filter:drop-shadow(0 0 9px #ffd98a); } }
+
+  /* birthday badge */
+  #bday{ opacity:0; transform-box:fill-box; transform-origin:center; transform:scale(.2); transition:opacity .35s ease, transform .4s cubic-bezier(.2,1.5,.4,1); }
+  #bday.show{ opacity:1; transform:scale(1); }
+
+  /* screen */
+  #screenText{ font-family:"Baloo 2",cursive; font-weight:800; }
+
+  /* ---------- start / welcome screen ---------- */
+  .start{
+    position:absolute; inset:0; z-index:5;
+    display:grid; place-items:center;
+    padding:20px;
+    cursor:pointer;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.35), transparent 60%),
+      linear-gradient(180deg, rgba(255,201,46,.93), rgba(230,57,70,.94));
+    transition:opacity .45s ease;
+  }
+  .start.hide{ opacity:0; pointer-events:none; }
+  .start:focus-visible{ outline:5px solid var(--sunny); outline-offset:-8px; }
+  .start-card{
+    background:var(--paper);
+    border:5px solid var(--ink);
+    border-radius:26px;
+    padding:26px 30px 28px;
+    text-align:center;
+    max-width:440px;
+    box-shadow:0 11px 0 rgba(43,42,51,.20);
+    animation:cardin .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  @keyframes cardin{ from{ transform:translateY(14px) scale(.92); opacity:0; } to{ transform:none; opacity:1; } }
+  .start-eyebrow{
+    font-family:"Baloo 2",cursive; font-weight:700; letter-spacing:.18em;
+    text-transform:uppercase; font-size:.78rem; color:var(--toy-red); margin:0;
+  }
+  .start-title{
+    font-family:"Baloo 2",cursive; font-weight:800; line-height:1;
+    font-size:clamp(1.6rem,5.4vw,2.4rem); margin:.18em 0 .1em; color:var(--ink);
+  }
+  .start-title .red{ color:var(--toy-red); }
+  .start-sub{ margin:.2em 0 1em; font-weight:700; color:#5a5a66; }
+  .start-btn{
+    background:var(--toy-red); color:#fff;
+    font-family:"Baloo 2",cursive; font-weight:800;
+    font-size:1.25rem; padding:13px 26px; border:4px solid var(--ink);
+    border-radius:18px; cursor:pointer; box-shadow:0 6px 0 rgba(43,42,51,.25);
+    animation:pulseBtn 1.6s ease-in-out infinite;
+  }
+  @keyframes pulseBtn{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-4px);} }
+  .start-hint{ margin:.9em 0 0; font-weight:700; font-size:.85rem; color:#6a6a76; }
+
+  .bob{ transform-box:fill-box; transform-origin:center bottom; animation:bob 3.4s ease-in-out infinite; }
+
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-5px);} }
+
+  @media (prefers-reduced-motion: reduce){
+    .bob{ animation:none; }
+    .part.hot{ animation:none; filter:drop-shadow(0 0 8px var(--sunny)); }
+    #egg.show #yolk, #card.show #lionArm, #kid.wave #armWave{ animation:none; }
+    .start-btn{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="show">
+  <p class="eyebrow">Show &amp; Tell</p>
+  <h1>My <span class="red">Red Cash Register</span></h1>
+
+  <div class="stage">
+    <svg viewBox="0 0 900 560" role="img" aria-label="A cartoon child showing a red and yellow toy cash register">
+      <!-- floor line -->
+      <ellipse cx="640" cy="500" rx="240" ry="34" fill="rgba(43,42,51,.10)"/>
+      <ellipse cx="210" cy="510" rx="120" ry="24" fill="rgba(43,42,51,.10)"/>
+
+      <!-- ===== KID ===== -->
+      <g id="kid" class="bob">
+        <!-- legs -->
+        <rect x="170" y="430" width="26" height="74" rx="12" fill="#3E6CCB"/>
+        <rect x="214" y="430" width="26" height="74" rx="12" fill="#3E6CCB"/>
+        <ellipse cx="183" cy="508" rx="22" ry="12" fill="#2B2A33"/>
+        <ellipse cx="227" cy="508" rx="22" ry="12" fill="#2B2A33"/>
+        <!-- body -->
+        <path d="M150 360 q55 -34 110 0 l8 78 q-63 26 -126 0 z" fill="#FF7BAC"/>
+        <path d="M150 360 q55 -34 110 0 l3 26 q-58 -22 -116 0 z" fill="#ff96c1"/>
+        <!-- left arm -->
+        <path d="M158 372 q-30 26 -22 70" stroke="#FF7BAC" stroke-width="20" fill="none" stroke-linecap="round"/>
+        <circle cx="135" cy="446" r="13" fill="#FFD9B8"/>
+        <!-- right arm (waving) -->
+        <g id="armWave">
+          <path d="M252 372 q40 -10 54 -46" stroke="#FF7BAC" stroke-width="20" fill="none" stroke-linecap="round"/>
+          <circle cx="308" cy="324" r="14" fill="#FFD9B8"/>
+        </g>
+        <!-- head -->
+        <circle cx="205" cy="300" r="62" fill="#FFD9B8"/>
+        <!-- hair -->
+        <path d="M146 290 q4 -68 60 -74 q58 4 60 70 q-22 -24 -60 -24 q-40 0 -60 28z" fill="#5A3B2E"/>
+        <!-- eyes -->
+        <circle cx="186" cy="298" r="7.5" fill="#2B2A33"/>
+        <circle cx="226" cy="298" r="7.5" fill="#2B2A33"/>
+        <circle cx="184" cy="295" r="2.4" fill="#fff"/>
+        <circle cx="224" cy="295" r="2.4" fill="#fff"/>
+        <!-- cheeks -->
+        <circle cx="172" cy="318" r="9" fill="#FF9FBE" opacity=".7"/>
+        <circle cx="240" cy="318" r="9" fill="#FF9FBE" opacity=".7"/>
+        <!-- mouth -->
+        <ellipse id="mouth" cx="206" cy="330" rx="15" ry="9" fill="#7A2A35"/>
+        <path d="M192 326 q14 6 28 0" stroke="#7A2A35" stroke-width="0" fill="none"/>
+      </g>
+
+      <!-- ===== TABLE ===== -->
+      <rect x="430" y="470" width="430" height="20" rx="8" fill="var(--floor-dark)"/>
+
+      <!-- ===== REGISTER ===== -->
+      <g id="register">
+        <!-- side speaker block -->
+        <g id="speaker" class="part">
+          <rect x="446" y="320" width="56" height="150" rx="14" fill="var(--sunny)" stroke="var(--ink)" stroke-width="5"/>
+          <circle cx="474" cy="356" r="4" fill="var(--ink)"/>
+          <circle cx="474" cy="376" r="4" fill="var(--ink)"/>
+          <circle cx="474" cy="396" r="4" fill="var(--ink)"/>
+          <circle cx="474" cy="416" r="4" fill="var(--ink)"/>
+          <circle cx="474" cy="436" r="4" fill="var(--ink)"/>
+        </g>
+
+        <!-- main red body -->
+        <rect x="490" y="300" width="300" height="170" rx="22" fill="var(--toy-red)" stroke="var(--ink)" stroke-width="6"/>
+        <rect x="490" y="300" width="300" height="44" rx="22" fill="var(--toy-red-dark)" opacity=".35"/>
+
+        <!-- screen -->
+        <g id="screen" class="part">
+          <rect x="612" y="246" width="150" height="66" rx="12" fill="var(--sunny)" stroke="var(--ink)" stroke-width="5"/>
+          <rect x="624" y="258" width="126" height="42" rx="6" fill="#1d3a2f"/>
+          <text id="screenText" x="687" y="289" text-anchor="middle" font-size="26" fill="#7CFFB0">0</text>
+        </g>
+
+        <!-- number buttons -->
+        <g id="numbers" class="part">
+          <!-- row of 5 + row of 5 -->
+          <g fill="#fff" stroke="var(--ink)" stroke-width="4">
+            <rect x="512" y="356" width="34" height="30" rx="8"/>
+            <rect x="552" y="356" width="34" height="30" rx="8"/>
+            <rect x="592" y="356" width="34" height="30" rx="8"/>
+            <rect x="632" y="356" width="34" height="30" rx="8"/>
+            <rect x="672" y="356" width="34" height="30" rx="8"/>
+            <rect x="512" y="394" width="34" height="30" rx="8"/>
+            <rect x="552" y="394" width="34" height="30" rx="8"/>
+            <rect x="592" y="394" width="34" height="30" rx="8"/>
+            <rect x="632" y="394" width="34" height="30" rx="8"/>
+            <rect x="672" y="394" width="34" height="30" rx="8"/>
+          </g>
+          <g font-family="Baloo 2,cursive" font-weight="800" font-size="17" fill="var(--ink)" text-anchor="middle">
+            <text x="529" y="377">1</text><text x="569" y="377">2</text><text x="609" y="377">3</text>
+            <text x="649" y="377">4</text><text x="689" y="377">5</text>
+            <text x="529" y="415">6</text><text x="569" y="415">7</text><text x="609" y="415">8</text>
+            <text x="649" y="415">9</text><text x="689" y="415">0</text>
+          </g>
+        </g>
+
+        <!-- operator + OFF buttons -->
+        <g id="ops" class="part">
+          <rect x="720" y="356" width="40" height="30" rx="8" fill="var(--green)" stroke="var(--ink)" stroke-width="4"/>
+          <rect x="720" y="394" width="40" height="30" rx="8" fill="var(--green)" stroke="var(--ink)" stroke-width="4"/>
+          <text x="740" y="378" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="20" fill="#fff">+</text>
+          <text x="740" y="416" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="20" fill="#fff">−</text>
+        </g>
+        <g id="offKey" class="part">
+          <rect x="720" y="432" width="40" height="28" rx="8" fill="var(--ink)" stroke="var(--ink)" stroke-width="4"/>
+          <text x="740" y="452" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="13" fill="var(--sunny)">OFF</text>
+          <rect x="676" y="432" width="40" height="28" rx="8" fill="var(--sunny-dark)" stroke="var(--ink)" stroke-width="4"/>
+          <text x="696" y="452" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="18" fill="#fff">=</text>
+        </g>
+
+        <!-- scanner (yellow, front-right) -->
+        <g id="scanner" class="part">
+          <rect x="500" y="430" width="120" height="20" rx="8" fill="var(--sunny)" stroke="var(--ink)" stroke-width="5"/>
+          <rect x="552" y="436" width="16" height="8" rx="3" fill="#c0392b"/>
+        </g>
+        <!-- item that gets scanned -->
+        <g id="scanItem">
+          <rect x="548" y="404" width="24" height="26" rx="5" fill="#6CC4E8" stroke="var(--ink)" stroke-width="4"/>
+        </g>
+
+        <!-- drawer -->
+        <g id="drawer">
+          <rect x="500" y="466" width="280" height="40" rx="10" fill="var(--sunny)" stroke="var(--ink)" stroke-width="6"/>
+          <rect x="610" y="478" width="60" height="14" rx="7" fill="var(--ink)"/>
+          <g id="coins">
+            <circle cx="540" cy="486" r="13" fill="var(--coin)" stroke="var(--coin-dark)" stroke-width="3"/>
+            <circle cx="566" cy="490" r="13" fill="var(--coin)" stroke="var(--coin-dark)" stroke-width="3"/>
+            <circle cx="592" cy="486" r="13" fill="var(--coin)" stroke="var(--coin-dark)" stroke-width="3"/>
+            <circle cx="540" cy="486" r="5" fill="var(--coin-dark)"/>
+            <circle cx="566" cy="490" r="5" fill="var(--coin-dark)"/>
+            <circle cx="592" cy="486" r="5" fill="var(--coin-dark)"/>
+          </g>
+        </g>
+
+        <!-- lion credit card -->
+        <g id="card">
+          <g transform="translate(300,40)">
+            <rect x="0" y="0" width="150" height="96" rx="14" fill="var(--sunny)" stroke="var(--ink)" stroke-width="5"/>
+            <rect x="14" y="16" width="30" height="22" rx="4" fill="var(--sunny-dark)" stroke="var(--ink)" stroke-width="3"/>
+            <text x="118" y="34" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="11" fill="var(--ink)">Lion food</text>
+            <text x="118" y="48" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="11" fill="var(--ink)">ticket</text>
+            <!-- lion -->
+            <circle cx="40" cy="68" r="20" fill="#F4A100"/>
+            <circle cx="40" cy="68" r="13" fill="#FFCE6B"/>
+            <circle cx="34" cy="66" r="2.3" fill="var(--ink)"/>
+            <circle cx="46" cy="66" r="2.3" fill="var(--ink)"/>
+            <path d="M35 73 q5 5 10 0" stroke="var(--ink)" stroke-width="2" fill="none"/>
+            <g id="lionArm"><path d="M58 60 q14 -4 18 -16" stroke="#F4A100" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+            <text x="86" y="82" font-family="Baloo 2,cursive" font-weight="800" font-size="13" fill="var(--ink)">Hi!</text>
+          </g>
+        </g>
+
+        <!-- fried egg -->
+        <g id="egg">
+          <g transform="translate(300,300)">
+            <path d="M0 30 q-6 -34 26 -34 q18 -18 40 0 q34 -6 30 30 q14 22 -10 34 q-4 26 -40 16 q-30 14 -44 -10 q-24 -8 -2 -36z" fill="#fff" stroke="var(--ink)" stroke-width="5"/>
+            <circle id="yolk" cx="40" cy="28" r="20" fill="var(--yolk)"/>
+            <circle cx="33" cy="21" r="6" fill="#ffd98a"/>
+          </g>
+        </g>
+
+        <!-- birthday badge -->
+        <g id="bday">
+          <g transform="translate(300,210)">
+            <circle cx="40" cy="40" r="40" fill="var(--pink)" stroke="var(--ink)" stroke-width="5"/>
+            <text x="40" y="36" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="30" fill="#fff">3</text>
+            <text x="40" y="58" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="12" fill="#fff">years</text>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="start" id="startScreen" role="button" tabindex="0" aria-label="Start the show">
+      <div class="start-card">
+        <p class="start-eyebrow">Show &amp; Tell</p>
+        <h2 class="start-title">My <span class="red">Red Cash Register</span></h2>
+        <p class="start-sub">A little shop, run by me!</p>
+        <button class="start-btn" id="startBtn">▶ Start the show</button>
+        <p class="start-hint">Tap to begin — then I'll start talking</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <div class="caption">
+    <span class="chip" id="chip">1</span>
+    <p id="captionText">Press <b>Play</b> and I'll show you my favorite toy!</p>
+  </div>
+
+  <div class="controls">
+    <button class="ghost" id="prevBtn" aria-label="Previous part">◀ Back</button>
+    <button class="primary" id="playBtn">▶ Play</button>
+    <button class="ghost" id="nextBtn" aria-label="Next part">Next ▶</button>
+    <button class="ghost" id="replayBtn">↻ Start over</button>
+    <button class="ghost" id="soundBtn" aria-pressed="true">🔊 Sounds on</button>
+    <button class="ghost" id="testBtn">🔔 Test sound</button>
+  </div>
+
+  <p class="fallback" id="fallback"></p>
+  <p class="note" id="voiceStatus">Checking for a speaking voice…</p>
+  <p class="note">Tip: the speaking voice comes from your device, so it may sound a little different on each phone or computer.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SEGMENTS = [
+    { n:1, scene:"intro",
+      caption:"Hello everyone! Today I want to show you my favorite toy. This is my red cash register! Look at it! It's made of bright red and yellow plastic.",
+      say:"Hello everyone! Today I want to show you my favorite toy. This is my red cash register! Look at it! It's made of bright red and yellow plastic." },
+    { n:2, scene:"buttons",
+      caption:"It has a little screen on top, and lots of buttons. There are number buttons 1, 2, 3 … all the way to 9 and 0. I can press plus, minus and equals to add up the money.",
+      say:"It has a little screen on top that shows numbers, and lots of buttons I can press. There are big number buttons like 1, 2, 3, all the way to 9 and 0. I can press plus, minus, and equals to add up the money." },
+    { n:3, scene:"off",
+      caption:"When I finish, I press the OFF button and hear “Beep-beep!” to start again.",
+      say:"When I finish, I can press the OFF button and hear beep beep, to start again.",
+      pops:[{t:500,label:"Beep-beep!",cls:"beep",sfx:"beep2",x:730,y:300}] },
+    { n:4, scene:"scanner",
+      caption:"On the side there's a big yellow speaker and a yellow scanner. When I scan my shopping, I say “Beep! Beep!”",
+      say:"On the side there's a big yellow speaker and a yellow scanner. When I scan my shopping items, I say beep! beep!",
+      pops:[{t:2000,label:"Beep! Beep!",cls:"beep",sfx:"beep2",x:560,y:400}] },
+    { n:5, scene:"drawer",
+      caption:"At the bottom there's a drawer that opens — “Ka-ching!” Inside I keep my grey coins. I pay and give change — “Clink! Clink!” — just like a real shopkeeper!",
+      say:"At the bottom there's a drawer that opens, ka-ching! Inside I keep my grey plastic coins. I can pay with the coins and give change, clink! clink! just like a real shopkeeper!",
+      pops:[{t:700,label:"Ka-ching!",cls:"ka",sfx:"kaching",x:640,y:430},{t:3600,label:"Clink! Clink!",cls:"clink",sfx:"clink",x:560,y:440}] },
+    { n:6, scene:"card",
+      caption:"I have a special yellow card. It says “Lion food ticket” with a cute lion waving “Hi!” When I swipe it I say “Beep!” — just like mummy and daddy at the supermarket.",
+      say:"I have a special yellow credit card. It says Lion food ticket, and it has a cute lion waving hi on it. When I swipe the card to pay, I say beep! Just like mummy and daddy swipe their cards in the supermarket.",
+      pops:[{t:2600,label:"Beep!",cls:"beep",sfx:"beep1",x:560,y:80}] },
+    { n:7, scene:"egg",
+      caption:"My favorite thing to sell is my little plastic fried egg. It looks so real, with a shiny orange yolk!",
+      say:"My favorite thing to sell is my little plastic fried egg. It looks so real, with a shiny orange yolk!" },
+    { n:8, scene:"birthday",
+      caption:"This register is special because it was a birthday present from my cousin when I was 3. I play shop with it every day — I sell food and toys to my family and friends. It makes me happy!",
+      say:"This cash register is very special to me because it was a birthday present from my cousin when I was three years old. I love playing shop with it every day. I pretend to sell food and toys to my family and friends. It makes me happy!" },
+    { n:9, scene:"bow",
+      caption:"Thank you for listening!",
+      say:"Thank you for listening!" }
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var kid = $("kid"), overlay = $("overlay"), captionText = $("captionText"), chip = $("chip");
+  var playBtn = $("playBtn"), prevBtn = $("prevBtn"), nextBtn = $("nextBtn"),
+      replayBtn = $("replayBtn"), soundBtn = $("soundBtn"), fallback = $("fallback");
+  var testBtn = $("testBtn"), voiceStatus = $("voiceStatus");
+  var startScreen = $("startScreen"), startBtn = $("startBtn");
+  var screenText = $("screenText");
+
+  var current = -1;
+  var playing = false;
+  var autoplay = false;
+  var soundOn = true;
+  var timers = [];
+  var mouthFallbackTimer = null;
+
+  /* ---------- dots ---------- */
+  var dotsWrap = $("dots");
+  var dotEls = SEGMENTS.map(function(s, i){
+    var b = document.createElement("button");
+    b.className = "dot"; b.setAttribute("aria-label", "Go to part " + (i+1));
+    b.addEventListener("click", function(){ goTo(i, false); });
+    dotsWrap.appendChild(b);
+    return b;
+  });
+  function paintDots(){
+    dotEls.forEach(function(d,i){
+      d.classList.toggle("on", i === current);
+      d.classList.toggle("done", i < current);
+    });
+  }
+
+  /* ---------- WebAudio sound effects ---------- */
+  var actx = null;
+  function audio(){
+    if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx = null; } }
+    if(actx && actx.state === "suspended"){ actx.resume(); }
+    return actx;
+  }
+  function tone(freq, start, dur, type, vol){
+    var a = audio(); if(!a || !soundOn) return;
+    var t0 = a.currentTime + start;
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol||0.15, t0+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t0); o.stop(t0+dur+0.02);
+  }
+  var SFX = {
+    beep1: function(){ tone(880,0,0.14,"square",0.16); },
+    beep2: function(){ tone(880,0,0.12,"square",0.16); tone(1100,0.16,0.12,"square",0.16); },
+    kaching: function(){ tone(660,0,0.10,"triangle",0.18); tone(990,0.09,0.22,"triangle",0.18); },
+    clink: function(){ tone(1400,0,0.07,"triangle",0.14); tone(1700,0.14,0.07,"triangle",0.14); }
+  };
+  function playSfx(name){ if(SFX[name]) SFX[name](); }
+
+  /* ---------- speech ---------- */
+  var synth = window.speechSynthesis;
+  var voice = null;
+  function pickVoice(){
+    if(!synth){ voiceStatus.textContent = "This browser can't speak out loud — you'll see the words on screen instead."; return; }
+    var vs = synth.getVoices();
+    if(!vs.length){ voiceStatus.textContent = "Loading voices… if it stays silent, press “Test sound”."; return; }
+    var prefer = ["Google UK English Female","Samantha","Karen","Microsoft Zira","Google US English"];
+    for(var p=0;p<prefer.length;p++){
+      for(var i=0;i<vs.length;i++){ if(vs[i].name.indexOf(prefer[p])>=0){ voice=vs[i]; break; } }
+      if(voice) break;
+    }
+    if(!voice){ for(var j=0;j<vs.length;j++){ if(/^en/i.test(vs[j].lang)){ voice=vs[j]; break; } } }
+    if(!voice) voice = vs[0];
+    voiceStatus.textContent = "Speaking voice: " + voice.name + ". The voice comes from your device, so it sounds different on each one.";
+  }
+  if(synth){ pickVoice(); synth.onvoiceschanged = pickVoice; }
+  if(!synth){ fallback.textContent = "Your browser can't speak out loud, so you'll see the words instead."; }
+
+  /* ---------- mouth ---------- */
+  function startMouth(){ kid.classList.add("talking"); }
+  function stopMouth(){ kid.classList.remove("talking"); }
+
+  /* ---------- scene control ---------- */
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; if(mouthFallbackTimer){ clearTimeout(mouthFallbackTimer); mouthFallbackTimer=null; } }
+  function clearOverlay(){ overlay.innerHTML = ""; }
+  function resetScene(){
+    ["screen","numbers","ops","offKey","speaker","scanner"].forEach(function(id){ $(id).classList.remove("hot"); });
+    $("drawer").classList.remove("open");
+    $("coins").classList.remove("show");
+    $("scanItem").classList.remove("run");
+    $("card").classList.remove("show","swipe");
+    $("egg").classList.remove("show");
+    $("bday").classList.remove("show");
+    kid.classList.remove("wave");
+    screenText.textContent = "0";
+  }
+
+  function spawnPop(p){
+    var el = document.createElement("div");
+    el.className = "pop " + (p.cls||"");
+    el.textContent = p.label;
+    // x,y are in SVG (900x560) coords -> percentage of overlay
+    el.style.left = ((p.x/900)*100) + "%";
+    el.style.top  = ((p.y/560)*100) + "%";
+    overlay.appendChild(el);
+    requestAnimationFrame(function(){ el.classList.add("go"); });
+    if(p.sfx) playSfx(p.sfx);
+    timers.push(setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 1700));
+  }
+
+  function runScene(seg){
+    resetScene();
+    clearOverlay();
+    var s = seg.scene;
+    if(s === "intro"){ kid.classList.add("wave"); }
+    else if(s === "buttons"){
+      $("screen").classList.add("hot");
+      $("numbers").classList.add("hot");
+      // cycle numbers on the screen
+      var seq = ["1","2","3","9","0","1+2","3","="]; var k=0;
+      var tick = function(){ screenText.textContent = seq[k % seq.length]; k++;
+        if(k===5){ $("numbers").classList.remove("hot"); $("ops").classList.add("hot"); }
+        timers.push(setTimeout(tick, 700)); };
+      tick();
+      timers.push(setTimeout(function(){ screenText.textContent = "6"; }, 6000));
+    }
+    else if(s === "off"){
+      $("offKey").classList.add("hot");
+      screenText.textContent = "6";
+      timers.push(setTimeout(function(){ screenText.textContent = "0"; }, 900));
+    }
+    else if(s === "scanner"){
+      $("speaker").classList.add("hot");
+      $("scanner").classList.add("hot");
+      timers.push(setTimeout(function(){ $("scanItem").classList.add("run"); }, 700));
+      timers.push(setTimeout(function(){ $("scanItem").classList.remove("run"); }, 2500));
+    }
+    else if(s === "drawer"){
+      timers.push(setTimeout(function(){ $("drawer").classList.add("open"); $("coins").classList.add("show"); }, 400));
+    }
+    else if(s === "card"){
+      $("card").classList.add("show");
+      timers.push(setTimeout(function(){ $("card").classList.add("swipe"); }, 2200));
+      timers.push(setTimeout(function(){ $("card").classList.remove("swipe"); }, 3900));
+    }
+    else if(s === "egg"){ $("egg").classList.add("show"); }
+    else if(s === "birthday"){ $("bday").classList.add("show"); }
+    else if(s === "bow"){ kid.classList.add("wave"); confetti(); }
+
+    // scheduled sound-effect pops
+    if(seg.pops){ seg.pops.forEach(function(p){ timers.push(setTimeout(function(){ spawnPop(p); }, p.t)); }); }
+  }
+
+  function confetti(){
+    var colors = ["#E63946","#FFC92E","#3FB36B","#FF7BAC","#6CC4E8"];
+    for(var i=0;i<40;i++){
+      (function(i){
+        var b = document.createElement("div");
+        b.className = "confetti-bit";
+        b.style.left = (Math.random()*100) + "%";
+        b.style.background = colors[i % colors.length];
+        b.style.animationDelay = (Math.random()*0.5) + "s";
+        b.style.transform = "rotate(" + (Math.random()*360) + "deg)";
+        overlay.appendChild(b);
+        requestAnimationFrame(function(){ b.classList.add("go"); });
+        timers.push(setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, 3300));
+      })(i);
+    }
+  }
+
+  /* ---------- segment playback ---------- */
+  var primed = false;
+  // One global keep-alive: Chrome/Edge auto-pause long lines (~15s); a periodic
+  // resume() while speaking keeps them going. Harmless when idle.
+  setInterval(function(){
+    if(synth && synth.speaking){ try{ synth.resume(); }catch(e){} }
+  }, 8000);
+
+  // Wake the speech engine inside the first user gesture (no queued utterance,
+  // just resume — queuing/cancelling a warm-up is what tripped Chrome up).
+  function primeSpeech(){
+    if(primed || !synth) return;
+    primed = true;
+    try{ synth.cancel(); synth.resume(); }catch(e){}
+  }
+
+  // Only used when the USER interrupts (Next / Back / Pause / Start over).
+  function stopSpeech(){
+    if(synth){ try{ synth.cancel(); synth.resume(); }catch(e){} }
+    stopMouth();
+  }
+
+  function speak(seg, onDone){
+    startMouth();
+    if(!synth){ fakeSpeak(seg, onDone); return; }
+
+    var done = false, watchdog = null;
+    function finish(){
+      if(done) return; done = true;
+      if(watchdog) clearTimeout(watchdog);
+      stopMouth();
+      if(onDone) onDone();
+    }
+
+    var u = new SpeechSynthesisUtterance(seg.say);
+    if(voice) u.voice = voice;
+    u.pitch = 1.5; u.rate = 0.96; u.volume = 1;
+    u.onend = finish;
+    u.onerror = finish;
+
+    // safety net only: if the engine silently drops the line, never get stuck
+    watchdog = setTimeout(finish, seg.say.length * 130 + 7000);
+
+    // NO cancel() here. The engine is idle (autoplay waits for onend; manual
+    // jumps call stopSpeech first), so a plain speak() reliably produces audio.
+    try{ synth.resume(); synth.speak(u); }
+    catch(e){ finish(); }
+  }
+  function fakeSpeak(seg, onDone){
+    // no TTS: keep mouth moving for a read-time, then continue
+    var ms = Math.max(2600, seg.say.length * 55);
+    mouthFallbackTimer = setTimeout(function(){ stopMouth(); if(onDone) onDone(); }, ms);
+  }
+
+  function showSegment(i, doSpeak){
+    current = i;
+    var seg = SEGMENTS[i];
+    chip.textContent = seg.n;
+    captionText.textContent = seg.caption;
+    paintDots();
+    clearTimers();
+    runScene(seg);
+    if(doSpeak){
+      speak(seg, function(){
+        if(autoplay){
+          if(current < SEGMENTS.length - 1){ showSegment(current + 1, true); }
+          else { stopAll(); }
+        }
+      });
+    }
+  }
+
+  function goTo(i, speakIt){
+    autoplay = false;
+    setPlayUI(false);
+    stopSpeech();
+    showSegment(i, speakIt !== false ? true : false);
+    updateNav();
+  }
+
+  function startPlay(){
+    audio(); // unlock audio on user gesture
+    primeSpeech();
+    autoplay = true;
+    setPlayUI(true);
+    var startIndex = (current < 0 || current >= SEGMENTS.length) ? 0 : current;
+    showSegment(startIndex, true);
+    updateNav();
+  }
+  function stopAll(){
+    autoplay = false;
+    setPlayUI(false);
+    stopSpeech();
+  }
+  function setPlayUI(on){
+    playing = on;
+    playBtn.textContent = on ? "⏸ Pause" : "▶ Play";
+    playBtn.classList.toggle("primary", true);
+  }
+  function updateNav(){
+    prevBtn.disabled = current <= 0;
+    nextBtn.disabled = current >= SEGMENTS.length - 1;
+  }
+
+  /* ---------- buttons ---------- */
+  playBtn.addEventListener("click", function(){
+    if(playing){ stopAll(); }
+    else { startPlay(); }
+  });
+  nextBtn.addEventListener("click", function(){
+    var i = Math.min(SEGMENTS.length - 1, current + 1);
+    goTo(i, true);
+  });
+  prevBtn.addEventListener("click", function(){
+    var i = Math.max(0, current - 1);
+    goTo(i, true);
+  });
+  replayBtn.addEventListener("click", function(){
+    stopAll(); current = -1; resetScene(); clearOverlay(); clearTimers();
+    chip.textContent = "1";
+    captionText.innerHTML = 'Press <b>Play</b> and I\'ll show you my favorite toy!';
+    paintDots(); updateNav();
+    showStartScreen();
+  });
+  soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "🔊 Sounds on" : "🔇 Sounds off";
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  });
+  testBtn.addEventListener("click", function(){
+    audio();                 // unlock audio on this click
+    primeSpeech();
+    playSfx("beep2");        // Web Audio beep — independent of voices
+    if(synth){
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance("Hello! Can you hear me?");
+      if(voice) u.voice = voice;
+      u.pitch = 1.5; u.rate = 0.96;
+      synth.speak(u);
+    }
+    fallback.textContent = "If you heard a beep but no talking, your device has no speaking voice installed. If you heard nothing at all, check the volume / unmute the tab.";
+  });
+
+  // ---- welcome screen: first tap unlocks audio and starts "Hello everyone..." ----
+  function beginShow(){
+    if(startScreen.classList.contains("hide")) return;
+    primeSpeech();         // wake the speech engine inside this tap
+    startScreen.classList.add("hide");
+    current = -1;          // ensure we start from the very first part
+    startPlay();           // unlocks audio + speaks segment 1 with sound
+  }
+  startScreen.addEventListener("click", beginShow);
+  startScreen.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); beginShow(); }
+  });
+  function showStartScreen(){ startScreen.classList.remove("hide"); }
+
+  updateNav();
+  paintDots();
+})();
+</script>
+</body>
+</html>
